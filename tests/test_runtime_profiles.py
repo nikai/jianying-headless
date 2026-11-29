@@ -236,7 +236,7 @@ class Official13281Recovery(unittest.TestCase):
             bad = deepcopy(self.plan); bad['tracks'][0]['segments'][0][field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 profiles.validate_creation_plan(bad, self.profile)
-        for kind in ('audio', 'effect', 'compound'):
+        for kind in ('effect', 'compound'):
             bad = deepcopy(self.plan); bad['tracks'][1]['type'] = kind
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 profiles.validate_creation_plan(bad, self.profile)
@@ -244,6 +244,38 @@ class Official13281Recovery(unittest.TestCase):
                       dict(self.asset, r_frame_rate='60/1'), dict(self.asset, width=1920)):
             with self.subTest(asset=asset), self.assertRaises(ValueError):
                 profiles.validate_creation_plan(self.plan, self.profile, [asset])
+
+    def test_official_aac_track_accepts_local_audio_but_rejects_advanced_fields(self):
+        from copy import deepcopy
+        plan = deepcopy(self.plan)
+        audio = {'source': '/unused/music.m4a', 'start_us': 0,
+                 'duration_us': 2000000, 'volume': 0.5}
+        plan['tracks'].append({'type': 'audio', 'segments': [audio]})
+        asset = {'kind': 'audio', 'media_type': 'music', 'codec': 'aac',
+                 'audio_codec': 'aac', 'has_audio': True}
+        profiles.validate_creation_plan(plan, self.profile, [self.asset, asset])
+        for fields in ({'codec': 'mp3'}, {'audio_codec': 'pcm_s16le'}, {'has_audio': False}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                profiles.validate_creation_plan(plan, self.profile, [dict(asset, **fields)])
+        audio['keyframes'] = {}
+        with self.assertRaises(ValueError):
+            profiles.validate_creation_plan(plan, self.profile)
+
+    def test_flowstate_hevc_source_is_independent_of_output_canvas(self):
+        source = dict(self.asset, codec='hevc', pix_fmt='yuvj420p',
+                      width=4096, height=3072, r_frame_rate='30000/1001')
+        for width, height in ((1280, 720), (1920, 1080), (3840, 2160)):
+            from copy import deepcopy
+            plan = deepcopy(self.plan)
+            plan['canvas'].update(width=width, height=height)
+            profiles.validate_creation_plan(plan, self.profile, [source])
+        for fields in ({'pix_fmt': 'yuv420p10le'}, {'r_frame_rate': '60/1'},
+                       {'width': 7680}, {'audio_codec': 'pcm_s16le'}, {'has_audio': False},
+                       {'kind': 'audio'}, {'media_type': 'photo'}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                profiles.validate_creation_plan(self.plan, self.profile, [dict(source, **fields)])
+        with self.assertRaises(ValueError):
+            profiles.validate_creation_plan(self.plan, profiles.M5_PROFILE, [source])
 
     def test_edit_and_comparison_use_basic_13281_evidence(self):
         import native_edit

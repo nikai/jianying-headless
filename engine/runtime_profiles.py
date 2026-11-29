@@ -113,12 +113,12 @@ def validate_creation_plan(plan, runtime_profile, assets=None):
     tracks = plan.get('tracks', [])
     if runtime_profile == OFFICIAL_13281_PROFILE:
         for track in tracks:
-            if track.get('type') not in {'video', 'text'} or any(
+            if track.get('type') not in {'video', 'text', 'audio'} or any(
                     set(segment) & {'font_path', 'keyframes', 'mask', 'transition_out'}
                     for segment in track.get('segments', [])):
-                raise ValueError('Official 13281 recovery supports basic video/text drafts only')
+                raise ValueError('Official 13281 supports basic video/text and independent AAC audio only')
     if not tracks or tracks[0].get('type') != 'video':
-        raise ValueError('M5 requires a main H.264 video track')
+        raise ValueError('M5 requires a main video track')
     for track in tracks:
         kind = track.get('type')
         if kind not in {'video', 'audio', 'text', 'effect'} or (kind == 'video' and track is not tracks[0]):
@@ -157,9 +157,21 @@ def validate_creation_plan(plan, runtime_profile, assets=None):
                     and asset.get('codec') == 'aac' and asset.get('audio_codec') == 'aac'
                     and asset.get('has_audio') is True):
                 continue
+            # Original FlowState camera media is copied byte-for-byte. Its source
+            # geometry and frame rate need not equal the output timeline canvas.
+            # Keep this matrix scoped to the official runtime and 8-bit AVC/HEVC
+            # acceptance; no bitrate-based transcode or fallback is performed.
+            if (runtime_profile == OFFICIAL_13281_PROFILE
+                    and asset.get('kind') == 'video' and asset.get('media_type') == 'video'
+                    and asset.get('codec') == 'hevc'
+                    and asset.get('pix_fmt') in {'yuv420p', 'yuvj420p'}
+                    and asset.get('audio_codec') == 'aac' and asset.get('has_audio') is True
+                    and asset.get('r_frame_rate') == '30000/1001'
+                    and (asset.get('width'), asset.get('height')) == (4096, 3072)):
+                continue
             if (asset.get('kind') != 'video' or asset.get('media_type') != 'video'
                     or asset.get('codec') != 'h264'):
-                raise ValueError('M5 supports H.264 video and independent AAC audio only')
+                raise ValueError('Video codec, dimensions, frame rate or audio do not match the selected M5 profile')
             if (asset.get('pix_fmt') != 'yuv420p' or asset.get('audio_codec') != 'aac'
                     or asset.get('has_audio') is not True or asset.get('r_frame_rate') != '30/1'
                     or (asset.get('width'), asset.get('height')) != (plan['canvas']['width'], plan['canvas']['height'])):

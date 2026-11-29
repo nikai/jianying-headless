@@ -3,7 +3,7 @@
 Joker 维护的 [nikai/jianying-headless](https://github.com/nikai/jianying-headless)
 源自 [mcncarl/jianying-headless](https://github.com/mcncarl/jianying-headless)，保留上游原许可证。
 正式入口按精确库身份开放相应能力。以下高级能力属于 `1748fa32…`；
-官方 13281 / `a490d9a0…` 的恢复范围仅为基础视频、普通字幕和受限编辑，详见下文。
+官方 13281 / `a490d9a0…` 的范围为基础视频、普通字幕、独立 AAC 混音轨和受限编辑，详见下文。
 
 - 新建：720p / 1080p / UHD4K、30 fps，一条连续主视频轨可多段，普通字幕轨；
   输入为同尺寸同帧率 H.264/yuv420p，内嵌 AAC，保持 1×。
@@ -18,7 +18,7 @@ Joker 维护的 [nikai/jianying-headless](https://github.com/nikai/jianying-head
 命令为 `doctor/build/verify-build/publish/verify`、`edit`、`ui-export`；完整参数用 `--help`。
 `publish` 仅登记本机首页，不上传网络，须先保存工作并正常退出剪映。
 后台 native ExportService 仍关闭；10-22 对 `1748fa32…` 的未修改 helper 实测返回 ABI 不匹配。
-HEVC、照片/GIF、变速、未测画布/帧率、无音轨、非 AAC、字体动画、复合片段与 Windows
+除下述 13281 FlowState 输入外的 HEVC、照片/GIF、变速、未测画布/帧率、无音轨、非 AAC、字体动画、复合片段与 Windows
 均不从正式入口开放。旧 profile 的历史代码不构成当前能力许可。
 
 2026-10-22 八份合成样本的 UI 打开、播放、保存、退出、冷重开、MOV 导出和完整解码
@@ -39,13 +39,17 @@ HEVC、照片/GIF、变速、未测画布/帧率、无音轨、非 AAC、字体�
 官方 11.6 build 13281 的库
 `a490d9a08b71a2d9af138d24528d3d40d65b37b06911627c53a2915c6cac0754`
 使用独立 profile `jy14-headless-macos-11.6.0-13281`；bundle 版本/build 仍须均为 `11.6.0`。
-它只开放基础五命令和受限 `edit`，沿用上面的 H.264/AAC、画布/帧率、1× 和普通文字限制，
-支持 `185`→`189` 保存回读。独立音频、显式字体、关键帧、蒙版、转场、效果、
+它开放基础五命令和受限 `edit`；新建输入例外见下文，其余沿用上述画布/帧率、1× 和普通文字限制，
+支持 `185`→`189` 保存回读。显式字体、关键帧、蒙版、转场、效果、
 `ui-export` 和后台原生导出均不因身份恢复而开放；`187` 来源仍拒绝。
 10 月历史 UI/编辑验收见 [验证状态](docs/VERIFICATION.md)，本次真实草稿/UI 复验待宿主完成。
 两个库的 build 不互用；保留 `1748fa32…` 的原能力范围，不按版本前缀放行。
 源码保留的 11.5 / 11.4 历史配置不构成本次 M5 的兼容承诺。
 不替换官方程序库，不修改账号权益，不以修改固定哈希跳过不匹配。
+
+## 13281 FlowState 原片输入
+
+仅 `jy14-headless-macos-11.6.0-13281` 新建支持 4096×3072、30000/1001 fps、8-bit HEVC（yuv420p 或 yuvj420p）、内嵌 AAC 的原片，以及独立 AAC 混音轨。原片逐字节复制，不按码率转码；源尺寸和帧率独立于输出画布。输出画布仍限 720p / 1080p / UHD4K @30fps。既有 `edit` 和 `ui-export` 命令范围不扩大。实机验收状态统一见 [验证状态](docs/VERIFICATION.md)。
 
 ## 开始使用
 
@@ -59,7 +63,7 @@ python3 tools/build_native_codec.py
 python3 skills/yichen-jianying-edit/scripts/headless_draft.py doctor
 ```
 
-用已授权的本地 H.264 素材编写计划，格式参考
+用已授权且符合所选 profile 的本地素材编写计划，格式参考
 [计划说明](skills/yichen-jianying-edit/references/headless-macos.md)，该页连接当前 M5 各条操作路径。
 普通字幕、静态 TTF、音频与高级字段见 [计划格式](skills/yichen-jianying-edit/references/plan-format.md)；
 编辑副本见 [编辑说明](skills/yichen-jianying-edit/references/edit-existing-macos.md)。
