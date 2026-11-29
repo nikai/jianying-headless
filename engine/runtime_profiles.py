@@ -118,7 +118,7 @@ def validate_creation_plan(plan, runtime_profile, assets=None):
                     for segment in track.get('segments', [])):
                 raise ValueError('Official 13281 supports basic video/text and independent AAC audio only')
     if not tracks or tracks[0].get('type') != 'video':
-        raise ValueError('M5 requires a main H.264 video track')
+        raise ValueError('M5 requires a main video track')
     for track in tracks:
         kind = track.get('type')
         if kind not in {'video', 'audio', 'text', 'effect'} or (kind == 'video' and track is not tracks[0]):
@@ -171,7 +171,7 @@ def validate_creation_plan(plan, runtime_profile, assets=None):
                 continue
             if (asset.get('kind') != 'video' or asset.get('media_type') != 'video'
                     or asset.get('codec') != 'h264'):
-                raise ValueError('M5 supports H.264 video and independent AAC audio only')
+                raise ValueError('Video codec, dimensions, frame rate or audio do not match the selected M5 profile')
             if (asset.get('pix_fmt') != 'yuv420p' or asset.get('audio_codec') != 'aac'
                     or asset.get('has_audio') is not True or asset.get('r_frame_rate') != '30/1'
                     or (asset.get('width'), asset.get('height')) != (plan['canvas']['width'], plan['canvas']['height'])):

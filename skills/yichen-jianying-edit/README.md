@@ -25,7 +25,7 @@ python3 /absolute/path/to/yichen-jianying-edit/scripts/headless_draft.py doctor
 编辑只新建基础来源的副本。`ui-export` 仅适用于 `1748fa32…`，实际为 MOV/H.264/AAC，需宿主操作剪映。
 后台 ExportService、变速、字体动画、复合片段和 Windows 保持关闭。
 资源可能依赖原生缓存，缺失即拒绝，不随包分发。细节统一见 [计划格式](references/plan-format.md)。
-官方 build 13281 / `a490d9a0…` 使用 `jy14-headless-macos-11.6.0-13281`，仅开放基础草稿和受限编辑。
+官方 build 13281 / `a490d9a0…` 使用 `jy14-headless-macos-11.6.0-13281`，支持基础草稿、特定 HEVC 原片和独立 AAC 输入及受限编辑；范围见 [核心说明](../../README.md#13281-flowstate-原片输入)。
 详见 [SKILL.md](SKILL.md)。Skill 与核心源码须匹配，不能跳过固定哈希校验。
 
 原创部分采用 [个人学习和非商业使用条款](LICENSE)，商业用途须取得作者明确书面授权。

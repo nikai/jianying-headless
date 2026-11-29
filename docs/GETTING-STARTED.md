@@ -20,7 +20,7 @@ cd ~/repos/jianying-headless
 蒙版、叠化与 light-shake 仅使用已存在且逐文件匹配固定 catalog 的本机资源，缺失即拒绝。
 桥接已验组合为 Apple clang 21.0.0（clang-2100.3.34.2）/ SDK 27.0 / linker 27037.1，
 实测系统 macOS 27.0.1。版本相同但库不同仍会拒绝：当前库 SHA 为 `1748fa32…`，
-官方 13281 / `a490d9a0…` 另有精确 profile，仅恢复基础草稿和受限编辑，
+官方 13281 / `a490d9a0…` 另有精确 profile，支持基础草稿和受限编辑，另有 [HEVC 原片与 AAC 输入范围](../README.md#13281-flowstate-原片输入)，
 不开放下文高级项及 `ui-export`，也不继承 `1748fa32…` 的验收。参见 [验证状态](VERIFICATION.md)。
 
 ```bash
@@ -35,7 +35,7 @@ python3 skills/yichen-jianying-edit/scripts/headless_draft.py doctor
 
 ## 计划与隔离构建
 
-用有权使用的本地 H.264/yuv420p 视频编写 JSON：素材必须为 1280×720、1920×1080 或 3840×2160、30 fps，内嵌 AAC。
+下面是基础 H.264 示例；13281 输入例外见上述链接。用有权使用的本地 H.264/yuv420p 视频编写 JSON：素材必须为 1280×720、1920×1080 或 3840×2160、30 fps，内嵌 AAC。
 画布与素材尺寸和帧率相同；其他尺寸、像素格式、帧率、音频编码或无音轨都会拒绝。
 下面是 4 秒视频和普通文字的示例，素材须至少 4 秒；替换素材绝对路径并选一个新草稿名。
 

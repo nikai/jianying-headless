@@ -236,7 +236,7 @@ class Official13281Recovery(unittest.TestCase):
             bad = deepcopy(self.plan); bad['tracks'][0]['segments'][0][field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 profiles.validate_creation_plan(bad, self.profile)
-        for kind in ('audio', 'effect', 'compound'):
+        for kind in ('effect', 'compound'):
             bad = deepcopy(self.plan); bad['tracks'][1]['type'] = kind
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 profiles.validate_creation_plan(bad, self.profile)

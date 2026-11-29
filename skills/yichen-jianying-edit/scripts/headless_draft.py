@@ -34,7 +34,7 @@ PROJECT_ROOT = project_root()
 BACKEND = PROJECT_ROOT / 'engine'
 PINS = {
     'native_fonts.py': 'ed23b1db6b5cfd225a14100e04d5a62a947f02882dc3b4f31eb62fed43996995',
-    'runtime_profiles.py': '4ab593247d8b47a064299ef4afc11f7a80d79e350b749f83d4667cf028ebf5c7',
+    'runtime_profiles.py': '1beb3139b8585766da9f3a45239f9ddf86e89a7f26fc7a72813cd7fd03f5164a',
     'jy14_headless.py': 'eb278755457b0de0169a6f78459ec7b32f4f95ea86acdfc0fc9c3d95a2351173',
     'native_motion.py': '5d743caaa38c921779166e5663d36f72a0c3fdb130a690ac3942a7adcf62d6c2',
     'native_effects.py': 'c46b2fc9221dd613f220564b752e532f8f3753dd5595aaffc24f41d5236e4e97',

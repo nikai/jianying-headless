@@ -21,6 +21,4 @@ python3 SKILL/scripts/headless_draft.py verify --build WORK/build --report WORK/
 编辑原有基础草稿见 [编辑副本](edit-existing-macos.md)。
 部分资源保存后绑定到经过字节校验的原生缓存；保留本机缓存，不能承诺草稿完全独立迁移。
 
-## 13281 FlowState 原片输入
-
-该精确 profile 可新建引用 4096×3072、30000/1001 fps、8-bit HEVC（yuv420p 或 yuvj420p）、内嵌 AAC 的视频段，以及独立 AAC 混音轨。原片逐字节复制，不按码率转码；源尺寸和帧率独立于输出画布。已实测 240 Mbps 原片打开、用户播放和剪映 UI 短样导出。该新增范围仅适用于新建；既有 edit 和 ui-export 命令范围不扩大。每个正式工程仍需实测画面、声音和导出。
+13281 的 HEVC 原片与独立 AAC 输入范围统一见 [核心说明](../../../README.md#13281-flowstate-原片输入)。
