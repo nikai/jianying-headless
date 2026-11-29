@@ -35,7 +35,7 @@
 - 相邻主视频可用 `transition_out` 的固定 `dissolve`。帧数须为偶数，源片须有足够前后手柄；
   不接受 repeat-edge 回退，不能给最后一段添加出转场。400ms 已实测。
 - 最多一条 `effect` 轨，仅 `name: light-shake`、默认参数（range=.15、speed=.33）。
-  不从旧实现继承自定义参数或其他效果；不提供 filter/text_effect/复合/图片/GIF/HEVC/变速。
+  不从旧实现继承自定义参数或其他效果；不提供 filter/text_effect/复合/图片/GIF/其他 HEVC 格式/变速。
 
 视频线性关键帧示例（其余五通道使用同一 at_us/value 格式）：
 
@@ -61,3 +61,7 @@
 原生保存后可能转为本机 cache 绑定，回读仍核对字节；资源不打包入仓，也不因此取得分发或商用权。
 
 调用及验收见 [草稿流程](headless-macos.md)。
+
+## 13281 FlowState 原片输入
+
+该精确 profile 可新建引用 4096×3072、30000/1001 fps、8-bit HEVC（yuv420p 或 yuvj420p）、内嵌 AAC 的视频段，以及独立 AAC 混音轨。原片逐字节复制，不按码率转码；源尺寸和帧率独立于输出画布。已实测 240 Mbps 原片打开、用户播放和剪映 UI 短样导出。该新增范围仅适用于新建；既有 edit 和 ui-export 命令范围不扩大。每个正式工程仍需实测画面、声音和导出。

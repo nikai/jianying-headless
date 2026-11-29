@@ -9,7 +9,7 @@ description: 在精确匹配的 M5 剪映环境新建视频字幕与已验高级
    `~/repos/jianying-headless`，同仓入口自动定位；其他位置用
    `JIANYING_HEADLESS_ROOT=/absolute/path/to/checkout` 明确指定，失效即停。
 2. 用 `scripts/headless_draft.py doctor` 核对精确库和 codec，并按返回的 `runtime_profile` 选流程。
-   `jy14-headless-macos-11.6.0-13281` / `a490d9a0…` 仅支持基础视频、普通字幕和受限编辑。
+   `jy14-headless-macos-11.6.0-13281` / `a490d9a0…` 支持基础视频、普通字幕、独立 AAC 音轨和受限编辑。
    高级项和 `ui-export` 仅适用于 `jy14-headless-macos-11.6.0` / `1748fa32…`。
    完整签名仍由真实写入与 UI 导出验收校验；不修改固定 SHA 或用旧库结论替代。
 3. 新建时读 [流程](references/headless-macos.md) 和 [计划格式](references/plan-format.md)，
@@ -26,8 +26,12 @@ description: 在精确匹配的 M5 剪映环境新建视频字幕与已验高级
 7. 用对应 `verify` 回读；报告实际画面检查、增益测量、听感、冷重开和文件解码分别完成了什么。
    `verified` 是结构检查，不自动证明实际画面和声音符合需求。
 
-后台 native ExportService、复合片段、变速、字体动画、HEVC、照片/GIF、未测帧率/画布、
+后台 native ExportService、复合片段、变速、字体动画、未测 HEVC 格式、照片/GIF、未测帧率/画布、
 非 AAC 和 Windows 不从入口开放。历史参考文档不扩大当前许可。
 2026-10-22 的宿主原生验收只证明当前精确 M5 合成样本；M1 无剪映，只部署源码/skill。
 
 许可与依赖见 [说明](references/dependencies-and-notices.md)，官方库、字体与本机缓存不随源码分发。
+
+## 13281 FlowState 原片输入
+
+该精确 profile 可新建引用 4096×3072、30000/1001 fps、8-bit HEVC（yuv420p 或 yuvj420p）、内嵌 AAC 的视频段，以及独立 AAC 混音轨。原片逐字节复制，不按码率转码；源尺寸和帧率独立于输出画布。已实测 240 Mbps 原片打开、用户播放和剪映 UI 短样导出。该新增范围仅适用于新建；既有 edit 和 ui-export 命令范围不扩大。每个正式工程仍需实测画面、声音和导出。
