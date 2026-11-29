@@ -245,6 +245,22 @@ class Official13281Recovery(unittest.TestCase):
             with self.subTest(asset=asset), self.assertRaises(ValueError):
                 profiles.validate_creation_plan(self.plan, self.profile, [asset])
 
+    def test_official_aac_track_accepts_local_audio_but_rejects_advanced_fields(self):
+        from copy import deepcopy
+        plan = deepcopy(self.plan)
+        audio = {'source': '/unused/music.m4a', 'start_us': 0,
+                 'duration_us': 2000000, 'volume': 0.5}
+        plan['tracks'].append({'type': 'audio', 'segments': [audio]})
+        asset = {'kind': 'audio', 'media_type': 'music', 'codec': 'aac',
+                 'audio_codec': 'aac', 'has_audio': True}
+        profiles.validate_creation_plan(plan, self.profile, [self.asset, asset])
+        for fields in ({'codec': 'mp3'}, {'audio_codec': 'pcm_s16le'}, {'has_audio': False}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                profiles.validate_creation_plan(plan, self.profile, [dict(asset, **fields)])
+        audio['keyframes'] = {}
+        with self.assertRaises(ValueError):
+            profiles.validate_creation_plan(plan, self.profile)
+
     def test_flowstate_hevc_source_is_independent_of_output_canvas(self):
         source = dict(self.asset, codec='hevc', pix_fmt='yuvj420p',
                       width=4096, height=3072, r_frame_rate='30000/1001')

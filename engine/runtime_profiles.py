@@ -113,10 +113,10 @@ def validate_creation_plan(plan, runtime_profile, assets=None):
     tracks = plan.get('tracks', [])
     if runtime_profile == OFFICIAL_13281_PROFILE:
         for track in tracks:
-            if track.get('type') not in {'video', 'text'} or any(
+            if track.get('type') not in {'video', 'text', 'audio'} or any(
                     set(segment) & {'font_path', 'keyframes', 'mask', 'transition_out'}
                     for segment in track.get('segments', [])):
-                raise ValueError('Official 13281 recovery supports basic video/text drafts only')
+                raise ValueError('Official 13281 supports basic video/text and independent AAC audio only')
     if not tracks or tracks[0].get('type') != 'video':
         raise ValueError('M5 requires a main H.264 video track')
     for track in tracks:
