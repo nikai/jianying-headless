@@ -157,6 +157,18 @@ def validate_creation_plan(plan, runtime_profile, assets=None):
                     and asset.get('codec') == 'aac' and asset.get('audio_codec') == 'aac'
                     and asset.get('has_audio') is True):
                 continue
+            # Original FlowState camera media is copied byte-for-byte. Its source
+            # geometry and frame rate need not equal the output timeline canvas.
+            # Keep this matrix scoped to the official runtime and 8-bit AVC/HEVC
+            # acceptance; no bitrate-based transcode or fallback is performed.
+            if (runtime_profile == OFFICIAL_13281_PROFILE
+                    and asset.get('kind') == 'video' and asset.get('media_type') == 'video'
+                    and asset.get('codec') == 'hevc'
+                    and asset.get('pix_fmt') in {'yuv420p', 'yuvj420p'}
+                    and asset.get('audio_codec') == 'aac' and asset.get('has_audio') is True
+                    and asset.get('r_frame_rate') == '30000/1001'
+                    and (asset.get('width'), asset.get('height')) == (4096, 3072)):
+                continue
             if (asset.get('kind') != 'video' or asset.get('media_type') != 'video'
                     or asset.get('codec') != 'h264'):
                 raise ValueError('M5 supports H.264 video and independent AAC audio only')

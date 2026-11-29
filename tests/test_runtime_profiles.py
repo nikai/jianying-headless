@@ -245,6 +245,22 @@ class Official13281Recovery(unittest.TestCase):
             with self.subTest(asset=asset), self.assertRaises(ValueError):
                 profiles.validate_creation_plan(self.plan, self.profile, [asset])
 
+    def test_flowstate_hevc_source_is_independent_of_output_canvas(self):
+        source = dict(self.asset, codec='hevc', pix_fmt='yuvj420p',
+                      width=4096, height=3072, r_frame_rate='30000/1001')
+        for width, height in ((1280, 720), (1920, 1080), (3840, 2160)):
+            from copy import deepcopy
+            plan = deepcopy(self.plan)
+            plan['canvas'].update(width=width, height=height)
+            profiles.validate_creation_plan(plan, self.profile, [source])
+        for fields in ({'pix_fmt': 'yuv420p10le'}, {'r_frame_rate': '60/1'},
+                       {'width': 7680}, {'audio_codec': 'pcm_s16le'}, {'has_audio': False},
+                       {'kind': 'audio'}, {'media_type': 'photo'}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                profiles.validate_creation_plan(self.plan, self.profile, [dict(source, **fields)])
+        with self.assertRaises(ValueError):
+            profiles.validate_creation_plan(self.plan, profiles.M5_PROFILE, [source])
+
     def test_edit_and_comparison_use_basic_13281_evidence(self):
         import native_edit
         native_edit.validate_m5_operations([{'op': 'replace_text'}], self.profile)
